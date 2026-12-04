@@ -51,14 +51,21 @@ cat /output/p01.out
 ## Validation (local, on committed code)
 
 - **13 public examples: 13/13 pass** (ex1 score 1.0; p01 0.47, p02 0.59,
-  p03 0.77, p04 0.66, p05 0.55, p06 0.55, p07 0.45, p08 0.76, p09 0.56,
+  p03 0.77, p04 0.66, p05 0.55, p06 0.55, p07 0.51, p08 0.76, p09 0.56,
   p10–p12 1.0 each; bar 0.4, ex1 bar 1.0). Mean score 0.72.
+  Fix 4 Des (spike days keep their day index) left every score unchanged
+  except p07, which improved 0.45 → 0.51 — no regression.
 - **Synthetic snapshots (own generator, different seeds, 24 cases):**
   viral 6/6 (mean 0.83), normal 4/6 (mean 0.43), quiet 2/6 (mean 0.29),
-  no-breakout 0/6 — the synthetic no-breakout weeks keep snapshot growth
-  the real simulation does not show (their top-grower slopes are
-  0.06–0.09 vs 0.035–0.040 in the real practice sets), so the gate does
-  not fire there; on the real practice sets the gate fires on all three
-  no-breakout weeks with margin on both legs.
+  no-breakout 6/6 (mean 1.00). The generator was fixed 4 Des so its
+  no-breakout weeks are realistic (top-grower slopes 0.03–0.05, matching
+  the real practice sets' 0.035–0.040); the gate now fires on all six
+  synthetic no-breakout weeks, and on all three real practice no-breakout
+  weeks, with margin on both legs (median top-5 slope 0.035–0.041 vs
+  gate 0.06; strong growers 0–1 vs gate minimum 3), while the weakest
+  real quiet breakout week sits above the gate (median top-5 slope
+  0.073, 4 strong growers). No second gate leg was added: platform drift
+  and strong-candidate counts were measured and do not separate
+  quiet-breakout weeks from no-breakout weeks.
 - **Determinism:** two runs produce byte-identical outputs.
 - **Speed:** ~0.05–0.2 s per case (cap 2 s).

@@ -10,8 +10,9 @@ likeliest first.
 Method (own design, fitted on the 12 public practice snapshots only as a
 sanity check, then validated on self-made synthetic snapshots):
   1. Clean one-day spikes out of each game's 14 daily counts (a spike day is
-     >3.5x the median nonzero day); spikes fade within days and must not
-     inflate a game's growth estimate.
+     >3.5x the median nonzero day); spike days are skipped but keep their
+     day index, so the time gaps in the slope fit stay true. Spikes fade
+     within days and must not inflate a game's growth estimate.
   2. Estimate sustained growth with a Theil-Sen slope on log daily visits
      (robust to a stray day), shrunk when only a few nonzero days exist and
      capped at 0.14/day.
@@ -53,7 +54,12 @@ STRONG_LEVEL = 200
 
 
 def clean_spikes(daily):
-    """Return daily counts with one-day spike days removed."""
+    """Return daily counts with one-day spike days replaced by None.
+
+    The day index is preserved: dropping a spike day outright would
+    shift every later day's index forward and shrink the time gaps
+    (dx) the Theil-Sen slope is computed over.
+    """
     nonzero = [v for v in daily if v > 0]
     if not nonzero:
         return list(daily)
@@ -61,7 +67,7 @@ def clean_spikes(daily):
     if med <= 0:
         return list(daily)
     limit = SPIKE_FACTOR * med
-    return [v for v in daily if v <= limit]
+    return [v if v <= limit else None for v in daily]
 
 
 def theil_sen_slope(days, values):
@@ -81,7 +87,7 @@ def analyse(game):
     daily = game.get("daily_visits") or []
     visits = game.get("visits") or 0
     cleaned = clean_spikes(daily)
-    points = [(i, v) for i, v in enumerate(cleaned) if v > 0]
+    points = [(i, v) for i, v in enumerate(cleaned) if v is not None and v > 0]
     ndays = len(points)
     if ndays >= 3:
         slope = theil_sen_slope(
