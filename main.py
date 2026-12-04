@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Undervisited Radar: rank the next Roblox breakout.
 
-Reads one snapshot (/input/<id>.in) and writes a ranked list of at most 10
-eligible game ids (/output/<id>.out) expected to pass 100,000 visits within
-the 30 days after the snapshot, likeliest first.
+Reads one snapshot (/input/<id>.in, or $MAKEFUN_INPUT_DIR/<id>.in under
+the local process driver) and writes a ranked list of at most 10
+eligible game ids (/output/<id>.out, or $MAKEFUN_OUTPUT_DIR/<id>.out)
+expected to pass 100,000 visits within the 30 days after the snapshot,
+likeliest first.
 
 Method (own design, fitted on the 12 public practice snapshots only as a
 sanity check, then validated on self-made synthetic snapshots):
@@ -163,10 +165,11 @@ def rank_games(games):
 
 
 def find_input():
-    """Locate the single .in file under /input (argv[1] overrides)."""
+    """Locate the single .in file (argv[1] overrides, then the
+    MAKEFUN_INPUT_DIR mount, then /input)."""
     if len(sys.argv) > 1:
         return sys.argv[1]
-    input_dir = "/input"
+    input_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
     if os.path.isdir(input_dir):
         names = sorted(
             n for n in os.listdir(input_dir) if n.endswith(".in")
@@ -185,7 +188,7 @@ def main():
     games = snapshot.get("games") or []
     ranked = rank_games(games)
     stem = os.path.splitext(os.path.basename(in_path))[0]
-    out_dir = "/output"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     if len(sys.argv) > 2:
         out_dir = sys.argv[2]
     os.makedirs(out_dir, exist_ok=True)
